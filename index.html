@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎀 我的日记本</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="book-container">
+    <!-- 书本主体（模拟翻页） -->
+    <div class="book">
+
+      <!-- ===== 封面页 ===== -->
+      <div class="pages-container page-0 active-page">
+        <section class="page cover-page">
+          <div class="cover-content">
+            <h1 class="cover-title">我的日记本</h1>
+            <p class="cover-subtitle">记录每一天的闪闪发光 ✨</p>
+            <button class="btn-open-book" id="openBookBtn">📖 打开日记本</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== 主功能区（书签切换） ===== -->
+      <div class="pages-container page-1" id="mainBook">
+        <!-- 书签栏：功能切换 -->
+        <nav class="bookmarks" id="bookmarkBar">
+          <button class="bookmark active" data-target="diary">📅 日记</button>
+          <button class="bookmark" data-target="summary">🎀 总结</button>
+          <button class="bookmark" data-target="calendar">🗓️ 情绪日历</button>
+          <button class="bookmark" data-target="search">🔍 搜索</button>
+        </nav>
+
+        <!-- 各书签对应的"书页"内容 -->
+        <div class="sheet-area">
+          <!-- 日记页：24小时时间轴 -->
+          <section class="sheet active" id="diary">
+            <h2 class="sheet-title">🕐 时间轴 · 写下这一刻</h2>
+
+            <!-- 日期切换控制条（左右箭头切换日期） -->
+            <div class="date-bar">
+              <button class="date-nav prev" id="prevDay" title="前一天">◀</button>
+              <div class="date-display">
+                <span class="date-text" id="currentDate"></span>
+              </div>
+              <button class="date-nav next" id="nextDay" title="后一天">▶</button>
+            </div>
+
+            <div class="timeline" id="timeline">
+              <!-- 24个时间点由 JS 动态生成 -->
+            </div>
+          </section>
+
+          <!-- 每日总结拼贴页 -->
+          <section class="sheet" id="summary">
+            <h2 class="sheet-title">🎀 每日总结拼贴</h2>
+
+            <!-- 日期切换 -->
+            <div class="date-bar">
+              <button class="date-nav prev" id="sumPrev" title="前一天">◀</button>
+              <div class="date-display">
+                <span class="date-text" id="sumDate"></span>
+              </div>
+              <button class="date-nav next" id="sumNext" title="后一天">▶</button>
+            </div>
+
+            <!-- 总体心情 -->
+            <div class="sum-box">
+              <label class="field-label">当天的总体心情</label>
+              <div class="mood-options" id="sumMoodOptions"></div>
+            </div>
+
+            <!-- 自定义摘要 -->
+            <div class="sum-box">
+              <label class="field-label" for="sumSummary">自定义摘要（手动输入一句话）</label>
+              <textarea
+                class="diary-textarea"
+                id="sumSummary"
+                rows="3"
+                placeholder="写下这一天的一句话总结…"></textarea>
+            </div>
+
+            <!-- 生成按钮 -->
+            <div class="sum-actions">
+              <button class="btn-save" id="btnGenSummary">✨ 自动生成拼贴</button>
+            </div>
+
+            <!-- 拼贴卡片展示区 -->
+            <div class="collage-area" id="collageArea"></div>
+          </section>
+
+          <!-- 情绪日历页 -->
+          <section class="sheet" id="calendar">
+            <h2 class="sheet-title">🗓️ 情绪日历</h2>
+
+            <!-- 视图切换 + 翻页 -->
+            <div class="cal-toolbar">
+              <div class="cal-view-tabs">
+                <button class="cal-tab active" data-view="week">📅 周</button>
+                <button class="cal-tab" data-view="month">📆 月</button>
+              </div>
+              <div class="cal-nav">
+                <button class="date-nav" id="calPrev" title="上一个">◀</button>
+                <span class="cal-title" id="calTitle"></span>
+                <button class="date-nav" id="calNext" title="下一个">▶</button>
+              </div>
+            </div>
+
+            <!-- 心情图例 -->
+            <div class="cal-legend" id="calLegend"></div>
+
+            <!-- 周视图 -->
+            <div class="cal-week" id="calWeek"></div>
+
+            <!-- 月视图 -->
+            <div class="cal-month" id="calMonth"></div>
+          </section>
+
+          <!-- 搜索页 -->
+          <section class="sheet" id="search">
+            <h2 class="sheet-title">🔍 搜索日记</h2>
+
+            <!-- 关键字搜索 -->
+            <div class="search-box">
+              <input
+                type="text"
+                class="search-input"
+                id="searchInput"
+                placeholder="输入关键词，回车搜索…">
+              <button class="btn-search" id="btnSearch">🔍 搜索</button>
+            </div>
+
+            <!-- 心情筛选 -->
+            <div class="search-filters">
+              <span class="filter-label">按心情筛选</span>
+              <div class="mood-options search-moods" id="searchMoods"></div>
+              <button class="btn-filter-clear" id="btnClearMood">清除心情筛选</button>
+            </div>
+
+            <!-- 结果统计 -->
+            <div class="search-count" id="searchCount"></div>
+
+            <!-- 搜索结果列表 -->
+            <div class="search-results" id="searchResults"></div>
+          </section>
+        </div>
+
+        <!-- 数据备份区 -->
+        <div class="backup-bar">
+          <span class="backup-label">🛡️ 数据备份</span>
+          <button class="btn-backup" id="btnExport" title="将全部日记与总结导出为 JSON 文件">💾 导出备份</button>
+          <label class="btn-backup" for="importFile" title="从备份文件恢复数据（会覆盖当前内容）">📂 导入备份
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+          </label>
+        </div>
+      </div>
+
+      <!-- ===== 封底页 ===== -->
+      <div class="pages-container page-2">
+        <section class="page back-cover-page">
+          <p class="back-cover-text">📕 愿你的每一天都被温柔记录</p>
+        </section>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== 写日记弹窗（Modal） ===== -->
+  <div class="modal-overlay" id="diaryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">✍️ 写日记</h3>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 当前记录的时间点信息 -->
+        <div class="record-info">
+          <span class="record-chip" id="recordDate">📅 日期待选</span>
+          <span class="record-chip" id="recordHour">🕐 时间待选</span>
+        </div>
+
+        <!-- 心情选择 -->
+        <div class="mood-picker">
+          <label class="mood-label">今天的心情</label>
+          <div class="mood-options" id="moodOptions">
+            <!-- 由 JS 生成心情选项 -->
+          </div>
+        </div>
+
+        <!-- 日记文字 -->
+        <label class="field-label" for="diaryText">记录文字</label>
+        <textarea
+          class="diary-textarea"
+          id="diaryText"
+          placeholder="写下这一时刻的所思所想…"
+          rows="5"></textarea>
+
+        <!-- 图片上传 -->
+        <label class="field-label" for="imageInput">上传图片（最多 5 张，自动压缩）</label>
+        <div class="image-uploader">
+          <input type="file" id="imageInput" accept="image/*" multiple hidden>
+          <button class="btn-upload" id="btnAddImage">🖼️ 添加图片</button>
+          <span class="image-count" id="imageCount">0 / 5</span>
+        </div>
+        <div class="image-preview" id="imagePreview">
+          <!-- 预览缩略图由 JS 生成 -->
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" id="btnCancel">取消</button>
+        <button class="btn-save" id="btnSave">💾 保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
+
